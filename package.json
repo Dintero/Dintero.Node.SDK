@@ -30,7 +30,7 @@
         "prepublishOnly": "pnpm run build-ts"
     },
     "devDependencies": {
-        "@biomejs/biome": "2.6.10",
+        "@biomejs/biome": "2.6.11",
         "@types/node": "26.6.6",
         "msw": "3.0.10",
         "tsx": "4.23.15",
