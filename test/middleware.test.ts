@@ -1,15 +1,14 @@
 import assert from "node:assert";
 import { after, afterEach, before, describe, test } from "node:test";
-import { HttpResponse, http } from "msw";
-import { setupServer } from "msw/node";
+import nock from "nock";
 import type { MiddlewareCallbackParams, ParseAs } from "openapi-fetch";
 import createOpenApiFetchClient from "openapi-fetch";
 import {
     createAuthMiddleware,
     createVersionPrefixMiddleware,
     extractAccountId,
-} from "../src/middleware";
-import type { CorePaths } from "../src/types";
+} from "../src/middleware.ts";
+import type { CorePaths } from "../src/types.ts";
 
 const config = {
     clientId: "CLIENTID",
@@ -19,32 +18,28 @@ const config = {
     checkout: { baseUrl: "https://checkout.dintero.test" },
 };
 
-const server = setupServer();
+before(() => nock.disableNetConnect());
 
-before(() => {
-    server.listen({ onUnhandledFrame: "error" });
+afterEach(() => {
+    const pending = nock.pendingMocks();
+    nock.cleanAll();
+    assert.deepStrictEqual(pending, []);
 });
 
-afterEach(() => server.resetHandlers());
-after(() => server.close());
+after(() => {
+    nock.enableNetConnect();
+    nock.restore();
+});
 
 describe(createAuthMiddleware.name, () => {
     test("should set Authorization header", async () => {
-        server.use(
-            http.post(
-                "https://api.dintero.test/v1/accounts/T12345678/auth/token",
-                () => {
-                    return HttpResponse.json(
-                        {
-                            access_token: "mock-access-token",
-                            token_type: "Bearer",
-                            expires_in: 86400,
-                        },
-                        { status: 200 },
-                    );
-                },
-            ),
-        );
+        nock("https://api.dintero.test")
+            .post("/v1/accounts/T12345678/auth/token")
+            .reply(200, {
+                access_token: "mock-access-token",
+                token_type: "Bearer",
+                expires_in: 86400,
+            });
 
         const client = createOpenApiFetchClient<CorePaths>(config.core);
         client.use(createVersionPrefixMiddleware());

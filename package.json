@@ -1,6 +1,6 @@
 {
     "name": "@dintero/node-sdk",
-    "version": "1.4.17",
+    "version": "1.4.18",
     "description": "Node.js library for the Dintero API",
     "main": "./dist/dintero.js",
     "typings": "./dist/dintero.d.ts",
@@ -22,18 +22,18 @@
         "url": "https://github.com/Dintero/Dintero.Node.SDK/issues"
     },
     "scripts": {
-        "build": "tsc --noEmit && pnpm run build-ts && pnpm run lint",
+        "build": "pnpm run typecheck && pnpm run build-ts && pnpm run lint",
         "build-ts": "tsc -p ./tsconfig.build.json",
-        "test": "node --import tsx --test test/*.test.ts",
+        "typecheck": "tsc --noEmit",
+        "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test test/*.test.ts",
         "lint": "biome check",
-        "convert-spec": "tsx scripts/convert-spec.ts",
+        "convert-spec": "node scripts/convert-spec.ts",
         "prepublishOnly": "pnpm run build-ts"
     },
     "devDependencies": {
         "@biomejs/biome": "2.6.11",
         "@types/node": "26.6.6",
-        "msw": "3.0.13",
-        "tsx": "4.23.15",
+        "nock": "15.0.7",
         "typescript": "7.0.2"
     },
     "engines": {

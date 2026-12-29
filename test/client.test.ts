@@ -1,17 +1,20 @@
 import assert from "node:assert";
 import { after, afterEach, before, describe, test } from "node:test";
-import { HttpResponse, http } from "msw";
-import { setupServer } from "msw/node";
-import { createClient } from "../src/client";
+import nock from "nock";
+import { createClient } from "../src/client.ts";
 
-const server = setupServer();
+before(() => nock.disableNetConnect());
 
-before(() => {
-    server.listen({ onUnhandledFrame: "error" });
+afterEach(() => {
+    const pending = nock.pendingMocks();
+    nock.cleanAll();
+    assert.deepStrictEqual(pending, []);
 });
 
-afterEach(() => server.resetHandlers());
-after(() => server.close());
+after(() => {
+    nock.enableNetConnect();
+    nock.restore();
+});
 
 const options = {
     clientId: "CLIENTID",
@@ -46,27 +49,16 @@ describe("client.checkout", () => {
             profile_id: "profile123",
         };
 
-        server.use(
-            http.post(
-                "https://api.dintero.com/v1/accounts/T12345678/auth/token",
-                () => {
-                    return HttpResponse.json(
-                        {
-                            access_token: "eyJhbGci...t7P4",
-                            token_type: "Bearer",
-                            expires_in: 86400,
-                        },
-                        { status: 200 },
-                    );
-                },
-            ),
-            http.post(
-                "https://checkout.dintero.com/v1/sessions-profile",
-                () => {
-                    return HttpResponse.json(rawData, { status: 200 });
-                },
-            ),
-        );
+        nock("https://api.dintero.com")
+            .post("/v1/accounts/T12345678/auth/token")
+            .reply(200, {
+                access_token: "eyJhbGci...t7P4",
+                token_type: "Bearer",
+                expires_in: 86400,
+            });
+        nock("https://checkout.dintero.com")
+            .post("/v1/sessions-profile")
+            .reply(200, rawData);
 
         const client = createClient(options);
 
@@ -85,17 +77,9 @@ describe("client.checkout", () => {
 
 describe("client.core", () => {
     test("client auth error", async () => {
-        server.use(
-            http.post(
-                "https://api.dintero.com/v1/accounts/T12345678/auth/token",
-                () => {
-                    return HttpResponse.json(
-                        { error: { errors: [], message: "FORBIDDEN" } },
-                        { status: 403 },
-                    );
-                },
-            ),
-        );
+        nock("https://api.dintero.com")
+            .post("/v1/accounts/T12345678/auth/token")
+            .reply(403, { error: { errors: [], message: "FORBIDDEN" } });
 
         const client = createClient(options);
         await assert.rejects(
@@ -109,30 +93,16 @@ describe("client.core", () => {
     });
 
     test("client bad request", async () => {
-        server.use(
-            http.post(
-                "https://api.dintero.com/v1/accounts/T12345678/auth/token",
-                () => {
-                    return HttpResponse.json(
-                        {
-                            access_token: "eyJhbGci...t7P4",
-                            token_type: "Bearer",
-                            expires_in: 86400,
-                        },
-                        { status: 200 },
-                    );
-                },
-            ),
-            http.get(
-                "https://api.dintero.com/v1/accounts/T12345678/settlements",
-                () => {
-                    return HttpResponse.json(
-                        { error: { errors: [], message: "BAD_REQUEST" } },
-                        { status: 400 },
-                    );
-                },
-            ),
-        );
+        nock("https://api.dintero.com")
+            .post("/v1/accounts/T12345678/auth/token")
+            .reply(200, {
+                access_token: "eyJhbGci...t7P4",
+                token_type: "Bearer",
+                expires_in: 86400,
+            });
+        nock("https://api.dintero.com")
+            .get("/v1/accounts/T12345678/settlements")
+            .reply(400, { error: { errors: [], message: "BAD_REQUEST" } });
 
         const client = createClient(options);
         const { data, error } = await client.core.GET(
@@ -152,27 +122,16 @@ describe("client.core", () => {
     test("GET /accounts/{aid}/settlements", async () => {
         const rawData = { test: { data: "foo" } };
 
-        server.use(
-            http.post(
-                "https://api.dintero.com/v1/accounts/T12345678/auth/token",
-                () => {
-                    return HttpResponse.json(
-                        {
-                            access_token: "eyJhbGci...t7P4",
-                            token_type: "Bearer",
-                            expires_in: 86400,
-                        },
-                        { status: 200 },
-                    );
-                },
-            ),
-            http.get(
-                "https://api.dintero.com/v1/accounts/T12345678/settlements",
-                () => {
-                    return HttpResponse.json(rawData, { status: 200 });
-                },
-            ),
-        );
+        nock("https://api.dintero.com")
+            .post("/v1/accounts/T12345678/auth/token")
+            .reply(200, {
+                access_token: "eyJhbGci...t7P4",
+                token_type: "Bearer",
+                expires_in: 86400,
+            });
+        nock("https://api.dintero.com")
+            .get("/v1/accounts/T12345678/settlements")
+            .reply(200, rawData);
 
         const client = createClient(options);
 

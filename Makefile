@@ -1,6 +1,6 @@
 DEPENDENCY_FILES := package.json scripts/package.json pnpm-lock.yaml pnpm-workspace.yaml
 INSTALLED_MARKER := node_modules/.installed
-TARGETS := help dependencies lint test build convert-spec publish release bump-version
+TARGETS := help dependencies lint typecheck test build convert-spec publish release bump-version
 
 .PHONY: $(TARGETS)
 
@@ -14,7 +14,7 @@ $(INSTALLED_MARKER): $(DEPENDENCY_FILES)
 	pnpm install --frozen-lockfile
 	touch $@
 
-lint test build convert-spec: dependencies
+lint typecheck test build convert-spec: dependencies
 	pnpm run $@ $(ARGS)
 
 # Release the version in package.json unless tag v<version> already exists.

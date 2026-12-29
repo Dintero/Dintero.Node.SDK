@@ -5,7 +5,7 @@ import {
     createDefaultHeadersMiddleware,
     createVersionPrefixMiddleware,
     extractAccountId,
-} from "./middleware";
+} from "./middleware.ts";
 import type { CheckoutPaths, ClientOptions, CorePaths } from "./types";
 
 export type DinteroClient = {

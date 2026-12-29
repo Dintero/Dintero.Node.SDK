@@ -1,11 +1,11 @@
 import * as fs from "node:fs";
 import path from "node:path";
-import yaml from "js-yaml";
+import * as yaml from "js-yaml";
 import type { OpenAPIV2 } from "openapi-types";
 import openapiTS, { astToString, type OpenAPI3 } from "openapi-typescript";
 import swagger2openapi from "swagger2openapi";
 
-export async function generateTypes() {
+async function generateTypes() {
     // Fetch the Swagger spec from the URL
     const url = "https://docs.dintero.com/specs/spec-payments.yaml";
     console.log("convert-spec: GET", url);
@@ -43,7 +43,4 @@ export async function generateTypes() {
     fs.writeFileSync(outputPath, typesString);
 }
 
-// Run the script if it's executed directly
-if (require.main === module) {
-    generateTypes();
-}
+await generateTypes();

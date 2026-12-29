@@ -1,7 +1,6 @@
 import type { Client, Middleware } from "openapi-fetch";
 import type { ClientOptions, CorePaths } from "./types";
-
-const pkg = require("../package.json");
+import { version } from "./version.cjs";
 
 export const extractAccountId = (audience: string): string => {
     if (!audience?.includes("://")) {
@@ -80,7 +79,7 @@ export const createDefaultHeadersMiddleware = (): Middleware => ({
         if (!request.headers.get("User-Agent")) {
             request.headers.set(
                 "User-Agent",
-                `Dintero.Node.SDK/${pkg.version} (+https://github.com/Dintero/Dintero.Node.SDK)`,
+                `Dintero.Node.SDK/${version} (+https://github.com/Dintero/Dintero.Node.SDK)`,
             );
         }
     },

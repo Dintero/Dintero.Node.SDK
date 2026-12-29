@@ -1,6 +1,7 @@
 {
     "name": "convert-spec",
     "private": true,
+    "type": "module",
     "description": "Generates src/generated/payments.ts from the Dintero Payments API spec",
     "devDependencies": {
         "@types/swagger2openapi": "7.0.4",
