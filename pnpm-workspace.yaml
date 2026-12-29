@@ -2,6 +2,3 @@ minimumReleaseAge: 10080
 
 packages:
   - scripts
-
-allowBuilds:
-  esbuild: false
